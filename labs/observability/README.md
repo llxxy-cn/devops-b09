@@ -23,7 +23,7 @@ HTTP 入口改为 ThreadingHTTPServer，以便业务执行期间继续响应抓�
 个人独立 Compose 项目为 b09-ms-b3-241880585。
 业务端口为宿主回环 18681–18684，Prometheus 为 19190，Grafana 为 13100。
 四个业务镜像使用 E14_IMAGE 指定的已有课程镜像，Prometheus v3.5.0，Grafana 12.3.0。
-部署后保存实际镜像 ID 与 RepoDigests，镜像下载和容器验证尚需在课程服务器执行。
+已在课程服务器完成部署验证和三阶段取证。实际镜像身份、运行结果和证据索引见 docs/students/241880585/microservice/可观测性报告.md 和 PACKAGE.md。
 Compose 文件使用 JSON 语法，属于合法 YAML，可由 docker compose 直接读取。
 
 ```bash
@@ -40,7 +40,7 @@ Grafana 预配置只读匿名 Viewer，关闭登录表单和初始管理员创�
 promql.txt 和 grafana/dashboards/b09.json 提供实际查询。
 发布包包含指标与 HTTP 并发测试，测试使用模拟业务，不代替真实项目实测。
 
-## 后续取证
+## 新实验的取证步骤
 
 确认四个 /metrics HTTP 200、Prometheus 四目标 up、Grafana 面板正常后，
 运行新的正常、故障、恢复任务。每个任务使用新的 work 子目录。
@@ -51,3 +51,5 @@ Compose 状态和日志、全部请求结果、面板 JSON、完整时间窗口�
 原 B1 任务 job-5cdec29e61bf4f629ace6a5dce190ad2 作为 v0.9-rc 历史运行记录。
 
 仅在已记录结果后关闭本次独立项目，不添加 -v，保留 Prometheus 和 Grafana 数据卷。
+
+[完整复现步骤](REPRODUCE.md)

@@ -1,5 +1,6 @@
 """Export real Prometheus samples and correlate B3's three-phase task logs."""
 
+import argparse
 import json
 import math
 from datetime import datetime, timezone
@@ -8,7 +9,7 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 
 
-ROOT = Path('work/b3-observability.QLuAhB')
+ROOT = None
 BASE = 'http://127.0.0.1:19190'
 QUERIES = {
     'availability': 'up{job="b09-business"}',
@@ -43,6 +44,20 @@ def get(path, params=None):
 
 
 def main():
+    global ROOT, BASE
+    parser = argparse.ArgumentParser(
+        description="Export three-phase monitoring evidence"
+    )
+    parser.add_argument("--root", required=True, type=Path)
+    parser.add_argument(
+        "--prometheus-url",
+        default="http://127.0.0.1:19190"
+    )
+    args = parser.parse_args()
+    ROOT = args.root
+    BASE = args.prometheus_url.rstrip("/")
+    if not ROOT.is_dir():
+        parser.error(f"Evidence directory does not exist: {ROOT}")
     output = ROOT / 'observability-export'
     if output.exists():
         raise SystemExit('Export directory exists. Preserve it and inspect the previous result.')
